@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Melanoma AI - Login</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { background: #f1f5f9; display: flex; align-items: center; justify-content: center; height: 100vh; }
+        .card { background: white; padding: 2rem; border-radius: 1rem; box-shadow: 0 4px 20px rgba(0,0,0,0.1); width: 100%; max-width: 400px; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h2 id="title" class="text-2xl font-bold mb-4 text-[#4A90A4]">Login</h2>
+        <div class="space-y-4">
+            <input id="name" placeholder="Name" class="w-full p-2 border rounded hidden">
+            <input id="email" placeholder="Email" class="w-full p-2 border rounded">
+            <input id="password" type="password" placeholder="Password" class="w-full p-2 border rounded">
+            <button onclick="submitForm()" class="w-full bg-[#4A90A4] text-white p-2 rounded hover:opacity-90">Submit</button>
+            <p id="switchText" onclick="toggleMode()" class="text-center text-sm text-blue-500 cursor-pointer">Create account</p>
+        </div>
+    </div>
+
+    <script>
+        let isLogin = true;
+        const API = "http://127.0.0.1:8000";
+
+        function toggleMode() {
+            isLogin = !isLogin;
+            document.getElementById("title").innerText = isLogin ? "Login" : "Register";
+            document.getElementById("name").classList.toggle("hidden");
+            document.getElementById("switchText").innerText = isLogin ? "Create account" : "Back to login";
+        }
+
+        async function submitForm() {
+            const email = document.getElementById("email").value;
+            const password = document.getElementById("password").value;
+            const name = document.getElementById("name").value;
+
+            const endpoint = isLogin ? "/auth/login" : "/auth/register";
+            const payload = isLogin ? { email, password } : { email, password, name };
+
+            try {
+                const res = await fetch(`${API}${endpoint}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+
+                if (!res.ok) throw new Error(data.detail || "Request failed");
+
+                if (isLogin) {
+                    localStorage.setItem("user_id", data.user_id);
+                    localStorage.setItem("name", data.name);
+                    window.location.href = "/static/index.html";
+                } else {
+                    alert("Success! Please login.");
+                    toggleMode();
+                }
+            } catch (err) { alert(err.message); }
+        }
+    </script>
+</body>
+</html>

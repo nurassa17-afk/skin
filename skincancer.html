@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Melanoma Skin Diagnostic Insights</title>
+    
+    <!-- External Libraries -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+
+    <style>
+        /* Base Styles */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            overflow-x: hidden;
+        }
+
+        /* Glassmorphism Effect */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            border-radius: 1rem;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .glass-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 25px 30px -5px rgba(0, 0, 0, 0.15);
+        }
+
+        /* Branding Colors */
+        .brand-primary { color: #4A90A4; }
+        .bg-brand-primary { background-color: #4A90A4; }
+        .border-brand-primary { border-color: #4A90A4; }
+
+        /* Background Gradients */
+        .hero-gradient {
+            background: radial-gradient(circle at 70% 50%, rgba(74, 144, 164, 0.1) 0%, transparent 50%);
+        }
+
+        /* Animation Keyframes */
+        @keyframes pulse-bg {
+            0%, 100% { transform: scale(1); opacity: 0.1; }
+            50% { transform: scale(1.5); opacity: 0.2; }
+        }
+        .animate-pulse-bg {
+            animation: pulse-bg 3s ease-in-out infinite;
+        }
+
+        @keyframes scan {
+            0% { top: 0%; opacity: 0; }
+            50% { opacity: 1; }
+            100% { top: 100%; opacity: 0; }
+        }
+        .animate-scan {
+            animation: scan 2s linear infinite;
+        }
+
+        /* Transition Helpers */
+        .parallax-bg { transition: transform 0.1s ease-out; }
+        .floating-card { transition: transform 0.2s ease-out; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Error Notification Toast -->
+    <div id="error-toast" class="fixed bottom-8 left-1/2 -translate-x-1/2 z-[200] flex items-center gap-3 bg-red-50 border border-red-200 px-6 py-4 rounded-2xl shadow-2xl opacity-0 pointer-events-none transition-all duration-300 translate-y-4">
+        <div class="bg-red-500 p-1.5 rounded-lg">
+            <i data-lucide="alert-circle" class="w-5 h-5 text-white"></i>
+        </div>
+        <div>
+            <p class="text-sm font-bold text-slate-800" id="error-title">Upload Failed</p>
+            <p class="text-xs text-slate-500" id="error-message">Please try again later.</p>
+        </div>
+        <button id="close-toast" class="ml-4 text-slate-400 hover:text-slate-600">
+            <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+    </div>
+
+    <!-- Hidden File Input for Real Uploads -->
+    <input type="file" id="file-input" accept="image/*" class="hidden">
+
+    <!-- Mobile Navigation Menu Overlay -->
+    <div id="mobile-menu" class="fixed inset-0 bg-slate-900/95 z-[100] flex flex-col items-center justify-center gap-8 transition-all duration-300 opacity-0 pointer-events-none lg:hidden">
+        <button id="close-menu" class="absolute top-8 right-8 text-white p-2">
+            <i data-lucide="x" class="w-8 h-8"></i>
+        </button>
+        <a href="#" class="text-2xl font-semibold text-white hover:text-[#4A90A4]">Home</a>
+        <a href="about.html" class="text-2xl font-semibold text-white hover:text-[#4A90A4]">About Us</a>
+        <a href="service.html" class="text-2xl font-semibold text-white hover:text-[#4A90A4]">Services</a>
+        <a href="gallery.html" class="text-2xl font-semibold text-white hover:text-[#4A90A4]">Gallery</a>
+        <a href="News.html" class="text-2xl font-semibold text-white hover:text-[#4A90A4]">News</a>
+        <a href="http://127.0.0.1:8000/static/login.html" class="text-sm font-medium text-slate-600 hover:text-[#4A90A4] transition-colors">Login🗝️</a>
+        <button class="bg-[#4A90A4] text-white px-8 py-3 rounded-xl text-lg font-semibold mt-4">Contact Us</button>
+    </div>
+
+    <!-- AI Analysis Result Modal -->
+    <div id="analysis-modal" class="fixed inset-0 z-[110] flex items-center justify-center p-4 opacity-0 pointer-events-none transition-all duration-300">
+        <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" id="modal-overlay"></div>
+        <div class="glass-card w-full max-w-2xl relative z-10 overflow-hidden shadow-2xl scale-95 opacity-0 translate-y-10 transition-all duration-300" id="modal-content">
+            <!-- Modal Header -->
+            <div class="bg-brand-primary/10 px-6 py-4 flex items-center justify-between border-b border-brand-primary/20">
+                <div class="flex items-center gap-3">
+                    <i data-lucide="activity" class="w-6 h-6 text-brand-primary"></i>
+                    <h3 class="font-bold text-slate-800">AI Diagnostic Report</h3>
+                </div>
+                <button id="close-analysis" class="text-slate-400 hover:text-slate-600 transition-colors">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="p-6 sm:p-8">
+                <div class="flex flex-col md:flex-row gap-8">
+                    <!-- Image Preview with Parallax -->
+                    <div class="w-full md:w-1/3">
+                        <div class="aspect-square rounded-2xl overflow-hidden border-2 border-brand-primary/20 relative group" id="modal-image-container">
+                            <img src="https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&q=80&w=400" alt="Analyzed Lesion" class="w-full h-full object-cover scale-110 transition-transform duration-500 ease-out" id="modal-parallax-image">
+                            <div class="absolute inset-0 bg-brand-primary/20 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                                <i data-lucide="maximize-2" class="text-white w-8 h-8"></i>
+                            </div>
+                        </div>
+                        <p class="text-[10px] text-center text-slate-400 mt-2 uppercase tracking-widest">Reference Image</p>
+                    </div>
+
+                    <!-- Findings Content -->
+                    <div class="flex-1 space-y-6">
+                        <div>
+                            <p class="text-xs font-bold text-brand-primary uppercase tracking-wider mb-1">Detection Result</p>
+                            <h4 class="text-2xl font-bold text-slate-800">Melanoma Nevus</h4>
+                            <p class="text-sm text-slate-500">Common benign skin lesion (Mole)</p>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
+                                <p class="text-[10px] text-slate-400 uppercase font-bold mb-1">Probability</p>
+                                <p class="text-xl font-bold text-slate-800">94.2%</p>
+                            </div>
+                            <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
+                                <p class="text-[10px] text-slate-400 uppercase font-bold mb-1">Risk Level</p>
+                                <p class="text-xl font-bold text-green-600">Low</p>
+                            </div>
+                        </div>
+
+                        <div>
+                            <p class="text-xs font-bold text-slate-800 mb-2 flex items-center gap-2">
+                                <i data-lucide="list-checks" class="w-4 h-4 text-brand-primary"></i>
+                                Suggested Next Steps
+                            </p>
+                            <ul class="space-y-2">
+                                <li class="text-sm text-slate-600 flex items-start gap-2">
+                                    <div class="w-1.5 h-1.5 rounded-full bg-brand-primary mt-1.5 shrink-0"></div>
+                                    Monitor for changes in size, shape, or color (ABCDE rules).
+                                </li>
+                                <li class="text-sm text-slate-600 flex items-start gap-2">
+                                    <div class="w-1.5 h-1.5 rounded-full bg-brand-primary mt-1.5 shrink-0"></div>
+                                    Schedule a routine skin check with a dermatologist in 6 months.
+                                </li>
+                                <li class="text-sm text-slate-600 flex items-start gap-2">
+                                    <div class="w-1.5 h-1.5 rounded-full bg-brand-primary mt-1.5 shrink-0"></div>
+                                    Use SPF 30+ sunscreen daily on exposed areas.
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="bg-slate-50 px-6 py-4 flex flex-col sm:flex-row gap-3 justify-end border-t border-slate-200">
+                <button class="px-6 py-2 text-sm font-semibold text-slate-600 hover:text-slate-800 transition-colors">Download PDF</button>
+                <button id="close-modal-btn" class="bg-brand-primary text-white px-8 py-2 rounded-lg text-sm font-semibold hover:bg-opacity-90 transition-all shadow-lg shadow-brand-primary/20">Close Report</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- High-Tech Loading Overlay -->
+    <div id="loading-overlay" class="fixed inset-0 z-[120] bg-slate-900/90 backdrop-blur-xl flex flex-col items-center justify-center gap-8 opacity-0 pointer-events-none transition-opacity duration-500">
+        <!-- Pulsing Background Glow -->
+        <div class="absolute inset-0 flex items-center justify-center pointer-events-none overflow-hidden">
+            <div class="w-[500px] h-[500px] bg-brand-primary rounded-full blur-[120px] animate-pulse-bg"></div>
+        </div>
+
+        <div class="relative">
+            <!-- Intricate SVG Loader -->
+            <svg class="w-24 h-24 sm:w-32 sm:h-32 text-brand-primary" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="45" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="20 10" class="animate-spin" style="animation-duration: 4s;"></circle>
+                <circle cx="50" cy="50" r="35" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="15 5" class="animate-spin" style="animation-duration: 3s; animation-direction: reverse; opacity: 0.6;"></circle>
+                <g class="animate-pulse">
+                    <path d="M50 25 L71.65 37.5 L71.65 62.5 L50 75 L28.35 62.5 L28.35 37.5 Z" fill="none" stroke="currentColor" stroke-width="1" opacity="0.4"></path>
+                </g>
+            </svg>
+            
+            <!-- Scanning Line Effect -->
+            <div class="absolute inset-0 flex items-center justify-center">
+                <div class="w-16 h-16 sm:w-20 sm:h-20 relative overflow-hidden rounded-xl border border-brand-primary/30">
+                    <i data-lucide="microscope" class="absolute inset-0 m-auto w-8 h-8 sm:w-10 sm:h-10 text-brand-primary"></i>
+                    <div class="absolute left-0 w-full h-0.5 bg-brand-primary shadow-[0_0_10px_#4A90A4] animate-scan"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-center relative z-10">
+            <p class="text-white font-bold text-2xl mb-2 tracking-tight drop-shadow-lg">Analyzing Image...</p>
+            <div class="flex items-center justify-center gap-2">
+                <span class="w-1.5 h-1.5 bg-brand-primary rounded-full animate-bounce" style="animation-delay: 0s;"></span>
+                <span class="w-1.5 h-1.5 bg-brand-primary rounded-full animate-bounce" style="animation-delay: 0.2s;"></span>
+                <span class="w-1.5 h-1.5 bg-brand-primary rounded-full animate-bounce" style="animation-delay: 0.4s;"></span>
+                <p class="text-slate-300 text-sm font-medium ml-1">Our AI is processing lesion features</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navbar -->
+    <nav class="flex items-center justify-between px-4 sm:px-8 py-4 sm:py-6 max-w-7xl mx-auto w-full z-50">
+        <div class="flex items-center gap-2 sm:gap-3" data-aos="fade-right">
+            <div class="bg-[#4A90A4]/10 p-1.5 sm:p-2 rounded-lg">
+                <i data-lucide="microscope" class="w-6 h-6 sm:w-8 h-8 text-[#4A90A4]"></i>
+            </div>
+            <div class="flex flex-col">
+                <span class="text-lg sm:text-xl font-bold tracking-tight text-slate-800">
+                  MelanomaScan <span class="text-[#4A90A4]">AI</span>
+                </span>
+                <span class="text-[8px] sm:text-[10px] uppercase tracking-widest text-slate-400 font-semibold -mt-1">
+                    Diagnostic Insights
+                </span>
+            </div>
+            <div class="h-6 sm:h-8 w-[1px] bg-slate-200 mx-2 sm:mx-4 hidden md:block"></div>
+            <span class="text-[10px] sm:text-xs text-slate-400 font-medium hidden md:block">
+                Diagnostic<br>Insights
+            </span>
+        </div>
+
+        <div class="hidden lg:flex items-center gap-8" data-aos="fade-down">
+            <a href="#" class="text-sm font-medium text-slate-600 hover:text-[#4A90A4] transition-colors">Home</a>
+            <a href="about.html" class="text-sm font-medium text-slate-600 hover:text-[#4A90A4] transition-colors">About Us</a>
+            <a href="service.html" class="text-sm font-medium text-slate-600 hover:text-[#4A90A4] transition-colors">Services</a>
+            <a href="galley.html" class="text-sm font-medium text-slate-600 hover:text-[#4A90A4] transition-colors">Gallery</a>
+            <a href="News.html" class="text-sm font-medium text-slate-600 hover:text-[#4A90A4] transition-colors">News</a>
+            <a href="http://127.0.0.1:8000/static/login.html" class="text-sm font-medium text-slate-600 hover:text-[#4A90A4] transition-colors">Login🗝️</a>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-4" data-aos="fade-left">
+            <button class="p-2 text-slate-400 hover:text-[#4A90A4] transition-colors hidden sm:block">
+                <i data-lucide="search" class="w-5 h-5"></i>
+            </button>
+            <button class="bg-[#4A90A4] text-white px-4 sm:px-6 py-2 sm:py-2.5 rounded-lg text-xs sm:text-sm font-semibold hover:bg-opacity-90 transition-all shadow-lg shadow-[#4A90A4]/20 active:scale-95 hidden sm:block">
+                Contact Us
+            </button>
+            <button id="open-menu" class="lg:hidden p-2 text-slate-600 hover:text-[#4A90A4] transition-colors">
+                <i data-lucide="menu" class="w-6 h-6 sm:w-7 h-7"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="relative overflow-hidden pt-8 sm:pt-12 pb-16 sm:pb-24 lg:pb-0 flex-1 flex flex-col justify-center hero-gradient">
+        <div class="absolute top-0 right-0 -z-10 w-full sm:w-1/2 h-full opacity-5 sm:opacity-10 pointer-events-none parallax-bg" id="parallax-circles">
+            <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[300px] sm:w-[600px] h-[300px] sm:h-[600px] border-[20px] sm:border-[40px] border-[#4A90A4] rounded-full"></div>
+            <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[200px] sm:w-[400px] h-[200px] sm:h-[400px] border-[10px] sm:border-[20px] border-[#4A90A4] rounded-full opacity-50"></div>
+        </div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-8 grid lg:grid-cols-2 gap-12 lg:gap-16 items-center w-full">
+            <div class="max-w-xl text-center lg:text-left">
+                <span class="inline-block bg-[#4A90A4]/10 text-[#4A90A4] px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold mb-4 sm:mb-6" data-aos="fade-up" data-aos-delay="100">
+                    Experience
+                </span>
+                <h1 class="text-3xl sm:text-5xl lg:text-6xl font-bold text-slate-800 leading-tight sm:leading-[1.1] mb-6 sm:mb-8" data-aos="fade-up" data-aos-delay="200">
+                    AI-Powered Melanoma Lesion Analysis & Staging
+                </h1>
+                <p class="text-base sm:text-lg text-slate-500 leading-relaxed mb-8 sm:mb-10 px-2 sm:px-0" data-aos="fade-up" data-aos-delay="300">
+                    Advanced AI for personalized skin health tracking and data-driven care
+                </p>
+                <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 sm:hidden" data-aos="fade-up" data-aos-delay="400">
+                    <button class="w-full bg-[#4A90A4] text-white px-8 py-3 rounded-xl font-semibold shadow-lg shadow-[#4A90A4]/20">Get Started</button>
+                    <button class="w-full bg-white text-slate-600 px-8 py-3 rounded-xl font-semibold border border-slate-200">Learn More</button>
+                </div>
+            </div>
+
+            <div class="relative mt-8 lg:mt-0" id="hero-image-container">
+                <div class="relative z-10" data-aos="zoom-in" data-aos-duration="1000">
+                    <img 
+                        src="https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?auto=format&fit=crop&q=80&w=1000" 
+                        alt="Medical Professional" 
+                        class="w-full h-auto rounded-2xl sm:rounded-3xl mix-blend-multiply shadow-2xl"
+                    >
+                </div>
+
+                <!-- Floating Stats Cards -->
+                <div class="glass-card absolute -top-4 sm:-top-8 -left-4 sm:-left-12 p-3 sm:p-5 flex items-center gap-3 sm:gap-4 max-w-[160px] sm:max-w-[240px] z-20 floating-card" data-aos="fade-right" data-aos-delay="500" data-parallax-factor="0.05">
+                    <div class="bg-[#4A90A4]/10 p-2 sm:p-3 rounded-lg">
+                        <i data-lucide="bar-chart-2" class="w-4 h-4 sm:w-6 h-6 text-[#4A90A4]"></i>
+                    </div>
+                    <div>
+                        <p class="text-[8px] sm:text-xs text-slate-400 font-medium">Accuracy</p>
+                        <p class="text-sm sm:text-lg font-bold text-slate-800">98.5%</p>
+                    </div>
+                </div>
+
+                <div class="glass-card absolute -bottom-6 sm:bottom-12 -left-2 sm:-left-24 p-4 sm:p-6 w-[200px] sm:w-[320px] z-20 floating-card" data-aos="fade-up" data-aos-delay="700" data-parallax-factor="-0.03">
+                    <div class="flex items-start gap-3 sm:gap-4 mb-2 sm:mb-4">
+                        <div class="bg-[#4A90A4]/10 p-1.5 sm:p-2 rounded-lg">
+                            <i data-lucide="microscope" class="w-4 h-4 sm:w-6 h-6 text-[#4A90A4]"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-slate-800 text-xs sm:text-base">Lesion Analysis</h4>
+                            <p class="text-[8px] sm:text-xs text-slate-400">(ABCD, Histology)</p>
+                        </div>
+                    </div>
+                    <div class="flex justify-end">
+                        <a href="#" class="text-[#4A90A4] text-[10px] sm:text-sm font-semibold flex items-center gap-1 hover:gap-2 transition-all">
+                            View Report <i data-lucide="chevron-right" class="w-3 h-3 sm:w-4 h-4"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Dashboard Bottom Bar -->
+    <div class="bg-[#1E293B] text-white px-4 sm:px-8 py-6 sm:py-8 rounded-t-[2rem] sm:rounded-t-[3rem] mt-auto z-30" data-aos="fade-up">
+        <div class="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-12 items-center">
+            <div class="flex items-center gap-4 group cursor-pointer">
+                <div class="p-2.5 border border-white/10 rounded-xl group-hover:border-brand-primary transition-colors">
+                    <i data-lucide="user" class="w-6 h-6 text-slate-400 group-hover:text-brand-primary"></i>
+                </div>
+                <div>
+                    <p class="text-sm font-bold">Lesion Metadata</p>
+                    <p class="text-[10px] text-slate-400 uppercase tracking-wider">Patient ID: P245-A7  Lesion: Back</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-4">
+                <div class="p-2.5 border border-white/10 rounded-xl">
+                    <i data-lucide="activity" class="w-6 h-6 text-slate-400"></i>
+                </div>
+                <div class="flex-1">
+                    <p class="text-sm font-bold mb-1">AI Model Overlays</p>
+                    <div class="flex items-center gap-2">
+                        <span class="text-[10px] text-slate-400 uppercase">[ ABCD ] | Heatmap</span>
+                        <div class="w-8 h-4 bg-[#4A90A4]/30 rounded-full relative cursor-pointer group">
+                            <div class="absolute right-1 top-1 w-2 h-2 bg-[#4A90A4] rounded-full group-hover:scale-125 transition-transform"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-4">
+                <div class="p-2.5 border border-white/10 rounded-xl">
+                    <i data-lucide="bar-chart-2" class="w-6 h-6 text-slate-400"></i>
+                </div>
+                <div class="flex-1">
+                    <p class="text-sm font-bold mb-1">Probability Distribution</p>
+                    <div class="flex items-center gap-3">
+                        <span class="text-[10px] text-slate-400">A.I. Confidence: <span class="text-white font-bold">88.4%</span></span>
+                        <div class="flex-1 h-1.5 bg-white/10 rounded-full overflow-hidden">
+                            <div class="h-full bg-[#4A90A4] w-[88.4%] relative">
+                                <div class="absolute right-0 top-1/2 -translate-y-1/2 w-3 h-3 bg-white rounded-full border-2 border-[#4A90A4] shadow-sm"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex justify-center lg:justify-end">
+                <button id="upload-btn" class="w-full sm:w-auto bg-[#4A90A4] text-white px-8 py-4 rounded-2xl flex items-center justify-center gap-3 hover:bg-opacity-90 transition-all active:scale-95 group shadow-xl shadow-[#4A90A4]/20">
+                    <i data-lucide="upload" class="w-5 h-5 group-hover:bounce"></i>
+                    <span class="font-semibold">Upload New Image</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer Links -->
+    <div class="bg-slate-50 py-6 px-4 sm:px-8 border-t border-slate-200 z-30">
+        <div class="max-w-7xl mx-auto flex flex-wrap justify-center gap-x-8 lg:gap-x-12 gap-y-4">
+            <span class="text-xs sm:text-sm font-medium text-slate-500 hover:text-[#4A90A4] cursor-pointer transition-colors" data-aos="fade-up" data-aos-delay="100">ABCD Features Analysis</span>
+            <div class="h-4 w-[1px] bg-slate-300 hidden lg:block"></div>
+            <span class="text-xs sm:text-sm font-medium text-slate-500 hover:text-[#4A90A4] cursor-pointer transition-colors" data-aos="fade-up" data-aos-delay="200">Differential Diagnosis</span>
+            <div class="h-4 w-[1px] bg-slate-300 hidden lg:block"></div>
+            <span class="text-xs sm:text-sm font-medium text-slate-500 hover:text-[#4A90A4] cursor-pointer transition-colors" data-aos="fade-up" data-aos-delay="300">Risk Stratification</span>
+            <div class="h-4 w-[1px] bg-slate-300 hidden lg:block"></div>
+            <span class="text-xs sm:text-sm font-medium text-slate-500 hover:text-[#4A90A4] cursor-pointer transition-colors" data-aos="fade-up" data-aos-delay="400">Treatment Pathways</span>
+        </div>
+    </div>
+
+    <script>
+        // --- Initialization ---
+        lucide.createIcons();
+        AOS.init({ duration: 800, once: true, offset: 50 });
+
+        // --- Mobile Menu Logic ---
+        const openBtn = document.getElementById('open-menu');
+        const closeBtn = document.getElementById('close-menu');
+        const mobileMenu = document.getElementById('mobile-menu');
+
+        openBtn.addEventListener('click', () => {
+            mobileMenu.classList.remove('opacity-0', 'pointer-events-none');
+            mobileMenu.classList.add('opacity-100', 'pointer-events-auto');
+        });
+
+        closeBtn.addEventListener('click', () => {
+            mobileMenu.classList.add('opacity-0', 'pointer-events-none');
+            mobileMenu.classList.remove('opacity-100', 'pointer-events-auto');
+        });
+
+        // --- AI Analysis & Modal Logic ---
+        const uploadBtn = document.getElementById('upload-btn');
+        const fileInput = document.getElementById('file-input');
+        const errorToast = document.getElementById('error-toast');
+        const errorTitle = document.getElementById('error-title');
+        const errorMessage = document.getElementById('error-message');
+        const closeToastBtn = document.getElementById('close-toast');
+        const loadingOverlay = document.getElementById('loading-overlay');
+        const analysisModal = document.getElementById('analysis-modal');
+        const modalContent = document.getElementById('modal-content');
+        const closeAnalysisBtn = document.getElementById('close-analysis');
+        const closeModalBtn = document.getElementById('close-modal-btn');
+        const modalOverlay = document.getElementById('modal-overlay');
+        const modalParallaxImage = document.getElementById('modal-parallax-image');
+
+        // Error Handling
+        const showError = (title, message) => {
+            errorTitle.innerText = title;
+            errorMessage.innerText = message;
+            errorToast.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-4');
+            errorToast.classList.add('opacity-100', 'translate-y-0');
+            setTimeout(hideError, 5000);
+        };
+
+        const hideError = () => {
+            errorToast.classList.add('opacity-0', 'pointer-events-none', 'translate-y-4');
+            errorToast.classList.remove('opacity-100', 'translate-y-0');
+        };
+
+        closeToastBtn.addEventListener('click', hideError);
+
+        // Modal Controls
+        const showModal = () => {
+            analysisModal.classList.remove('opacity-0', 'pointer-events-none');
+            analysisModal.classList.add('opacity-100', 'pointer-events-auto');
+            modalContent.style.transition = 'all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1)';
+            modalContent.classList.remove('scale-95', 'opacity-0', 'translate-y-10');
+            modalContent.classList.add('scale-100', 'opacity-100', 'translate-y-0');
+        };
+
+        const hideModal = () => {
+            modalContent.style.transition = 'all 0.4s cubic-bezier(0.4, 0, 0.2, 1)';
+            modalContent.classList.add('scale-95', 'opacity-0', 'translate-y-10');
+            modalContent.classList.remove('scale-100', 'opacity-100', 'translate-y-0');
+            setTimeout(() => {
+                analysisModal.classList.add('opacity-0', 'pointer-events-none');
+                analysisModal.classList.remove('opacity-100', 'pointer-events-auto');
+            }, 400);
+        };
+
+        // Modal Image Parallax Effect
+        modalContent.addEventListener('mousemove', (e) => {
+            if (!modalParallaxImage) return;
+            const rect = modalContent.getBoundingClientRect();
+            const x = (e.clientX - rect.left) / rect.width - 0.5;
+            const y = (e.clientY - rect.top) / rect.height - 0.5;
+            modalParallaxImage.style.transform = `scale(1.1) translate(${x * 20}px, ${y * 20}px)`;
+        });
+
+        modalContent.addEventListener('mouseleave', () => {
+            if (modalParallaxImage) modalParallaxImage.style.transform = `scale(1.1) translate(0, 0)`;
+        });
+
+        // Upload & Simulation Flow
+        uploadBtn.addEventListener('click', () => fileInput.click());
+
+        fileInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            // Validation
+            if (!file.type.startsWith('image/')) {
+                showError('Invalid File Type', 'Please upload a valid image (JPG, PNG, or WebP).');
+                fileInput.value = '';
+                return;
+            }
+            if (file.size > 5 * 1024 * 1024) {
+                showError('File Too Large', 'The image must be smaller than 5MB.');
+                fileInput.value = '';
+                return;
+            }
+
+            // Show Loading
+            loadingOverlay.classList.remove('opacity-0', 'pointer-events-none');
+            loadingOverlay.classList.add('opacity-100');
+
+            // Simulate AI Processing
+            setTimeout(() => {
+                loadingOverlay.classList.add('opacity-0', 'pointer-events-none');
+                loadingOverlay.classList.remove('opacity-100');
+
+                // 15% chance of simulated failure
+                if (Math.random() < 0.15) {
+                    showError('Analysis Failed', 'Our AI servers are currently busy. Please try again in a few moments.');
+                } else {
+                    showModal();
+                }
+                fileInput.value = '';
+            }, 2500);
+        });
+
+        [closeAnalysisBtn, closeModalBtn, modalOverlay].forEach(el => {
+            el.addEventListener('click', hideModal);
+        });
+
+        // --- Global Parallax Effects ---
+        if (window.innerWidth > 1024) {
+            document.addEventListener('mousemove', (e) => {
+                const cards = document.querySelectorAll('.floating-card');
+                const bg = document.getElementById('parallax-circles');
+                const x = (window.innerWidth / 2 - e.pageX) / 50;
+                const y = (window.innerHeight / 2 - e.pageY) / 50;
+
+                cards.forEach(card => {
+                    const factor = card.getAttribute('data-parallax-factor') || 0.05;
+                    card.style.transform = `translate(${x * factor * 10}px, ${y * factor * 10}px)`;
+                });
+                if (bg) bg.style.transform = `translate(${x * 0.5}px, ${y * 0.5}px)`;
+            });
+        }
+
+        window.addEventListener('scroll', () => {
+            const scrolled = window.pageYOffset;
+            const bg = document.getElementById('parallax-circles');
+            if (bg) bg.style.transform = `translateY(${scrolled * 0.2}px)`;
+        });
+    </script>
+</body>
+</html>

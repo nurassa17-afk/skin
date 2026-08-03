@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>System Administration | AI Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { background-color: #f1f5f9; }
+        .sidebar { background: #1e293b; width: 280px; height: 100vh; position: fixed; }
+        .content { margin-left: 280px; padding: 40px; }
+        .glass-card { background: white; border: 1px solid #e2e8f0; border-radius: 12px; transition: transform 0.2s; }
+        .glass-card:hover { transform: translateY(-2px); box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1); }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar flex flex-col p-6 shadow-xl">
+        <div class="flex items-center gap-3 mb-12">
+            <div class="w-10 h-10 bg-[#4A90A4] rounded-lg flex items-center justify-center text-white font-bold text-xl">A</div>
+            <h2 class="text-white font-bold text-lg tracking-tight">AI Control Panel</h2>
+        </div>
+        
+        <nav class="flex-grow space-y-2">
+            <a href="#" class="flex items-center gap-3 p-3 text-[#4A90A4] bg-slate-800/50 rounded-lg font-medium">
+                📊 Dashboard Overview
+            </a>
+            <a href="#" class="flex items-center gap-3 p-3 text-slate-400 hover:text-white transition rounded-lg">
+                👥 User Management
+            </a>
+            <a href="#" class="flex items-center gap-3 p-3 text-slate-400 hover:text-white transition rounded-lg">
+                📂 System Logs
+            </a>
+        </nav>
+
+        <button onclick="logout()" class="p-3 text-red-400 hover:bg-red-500/10 rounded-lg text-left font-medium transition">
+            🚪 Sign Out
+        </button>
+    </div>
+
+    <div class="content">
+        <header class="flex justify-between items-center mb-10">
+            <div>
+                <h1 class="text-3xl font-bold text-slate-800">System Performance</h1>
+                <p class="text-slate-500">Real-time monitoring of AI diagnosis and user activity</p>
+            </div>
+            <div class="bg-white px-4 py-2 rounded-full border shadow-sm flex items-center gap-2">
+                <span class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
+                <span class="text-sm font-semibold text-slate-700" id="adminLabel">Admin</span>
+            </div>
+        </header>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
+            <div class="glass-card p-6">
+                <p class="text-slate-400 text-xs font-bold uppercase tracking-wider">Total doctors</p>
+                <div class="flex items-end gap-2 mt-2">
+                    <h2 class="text-4xl font-black text-slate-800" id="statUsers">0</h2>
+                </div>
+            </div>
+            <div class="glass-card p-6">
+                <p class="text-slate-400 text-xs font-bold uppercase tracking-wider">Total Scans</p>
+                <div class="flex items-end gap-2 mt-2">
+                    <h2 class="text-4xl font-black text-slate-800" id="statScans">0</h2>
+                </div>
+            </div>
+            <div class="glass-card p-6">
+                <p class="text-slate-400 text-xs font-bold uppercase tracking-wider">Critical Alerts</p>
+                <div class="flex items-end gap-2 mt-2">
+                    <h2 class="text-4xl font-black text-red-600" id="statHighRisk">0</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="glass-card overflow-hidden">
+            <div class="px-6 py-4 border-b bg-slate-50/50 flex justify-between items-center">
+                <h3 class="font-bold text-slate-700 uppercase text-sm tracking-widest">Master Diagnosis Log</h3>
+                <button onclick="loadData()" class="text-xs bg-white border px-3 py-1 rounded shadow-sm hover:bg-slate-50">Refresh</button>
+            </div>
+            <table class="w-full text-left">
+                <thead class="bg-slate-50 text-slate-400 text-[11px] font-black uppercase border-b">
+                    <tr>
+                        <th class="px-6 py-4">Patient Name</th>
+                        <th class="px-6 py-4">AI Classification </th>
+                        <th class="px-6 py-4">Risk Level</th>
+                        <th class="px-6 py-4">Confidence</th>
+                        <th class="px-6 py-4">Date</th>
+                    </tr>
+                </thead>
+                <tbody id="masterTable" class="text-sm divide-y text-slate-600">
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        const API = "http://127.0.0.1:8000";
+        const adminId = localStorage.getItem("admin_id");
+        
+        if (!adminId) window.location.href = "/static/login.html"; 
+        document.getElementById("adminLabel").innerText = localStorage.getItem("username");
+
+        async function loadData() {
+            try {
+                // 1. Fetch Stats
+                const sRes = await fetch(`${API}/admin/stats`);
+                const stats = await sRes.json();
+                document.getElementById("statUsers").innerText = stats.total_users;
+                document.getElementById("statScans").innerText = stats.total_scans;
+                const high = stats.risk_stats.find(r => r.risk === 'High')?.count || 0;
+                document.getElementById("statHighRisk").innerText = high;
+
+                // 2. Fetch Logs
+                const lRes = await fetch(`${API}/admin/all-scans`);
+                const scans = await lRes.json();
+                
+                document.getElementById("masterTable").innerHTML = scans.map(s => {
+                    // Pull and construct the actual patient name from the scan details
+                    const patientName = (s.first_name && s.surname) 
+                        ? `${s.first_name} ${s.surname}` 
+                        : "Anonymous Patient";
+
+                    return `
+                        <tr class="hover:bg-slate-50/80 transition cursor-default">
+                            <td class="px-6 py-4">
+                                <div class="font-bold text-slate-800">${patientName}</div>
+                                <div class="text-[11px] text-slate-400">
+                                    Age: ${s.age || 'N/A'} | Gender: ${s.gender || 'N/A'} | Dr: ${s.user_name || 'N/A'}
+                                </div>
+                            </td>
+                            <td class="px-6 py-4">${s.label}</td>
+                            <td class="px-6 py-4">
+                                <span class="px-2 py-1 rounded-full text-[10px] font-black ${s.risk === 'High' ? 'bg-red-100 text-red-600' : 'bg-green-100 text-green-600'}">
+                                    ${s.risk.toUpperCase()}
+                                </span>
+                            </td>
+                            <td class="px-6 py-4 font-mono">${(s.confidence * 100).toFixed(1)}%</td>
+                            <td class="px-6 py-4 text-xs text-slate-400">${new Date(s.created_at).toLocaleString()}</td>
+                        </tr>
+                    `;
+                }).join("");
+            } catch (e) { console.error("Admin error:", e); }
+        }
+
+        function logout() { localStorage.clear(); window.location.href = "/static/login.html"; }
+        window.onload = loadData;
+    </script>
+</body>
+</html>

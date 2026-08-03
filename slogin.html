@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Melanoma AI - Authentication</title>
+
+<style>
+body {
+  font-family: Arial;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  height:100vh;
+  background:#f1f5f9;
+  margin:0;
+}
+
+/* HEADER */
+.header {
+  position:absolute;
+  top:20px;
+  text-align:center;
+}
+
+.logo {
+  width:60px;
+  height:60px;
+  border-radius:12px;
+  background:#4A90A4;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:white;
+  font-weight:bold;
+  font-size:20px;
+  margin:0 auto 8px auto;
+  box-shadow:0 10px 20px rgba(0,0,0,0.15);
+}
+
+.title {
+  font-size:18px;
+  font-weight:bold;
+  color:#0f172a;
+}
+
+.subtitle {
+  font-size:12px;
+  color:#64748b;
+}
+
+/* CARD */
+.card {
+  width:360px;
+  padding:25px;
+  background:white;
+  border-radius:12px;
+  box-shadow:0 10px 30px rgba(0,0,0,0.1);
+  margin-top:80px;
+}
+
+input, button {
+  width:100%;
+  padding:10px;
+  margin-top:10px;
+  border-radius:8px;
+  border:1px solid #ddd;
+  outline:none;
+}
+
+input:focus {
+  border-color:#4A90A4;
+}
+
+button {
+  background:#4A90A4;
+  color:white;
+  cursor:pointer;
+  border:none;
+}
+
+button:hover {
+  opacity:0.9;
+}
+
+.switch {
+  text-align:center;
+  margin-top:10px;
+  cursor:pointer;
+  color:#4A90A4;
+  font-size:13px;
+}
+
+/* LOADING */
+.loading {
+  display:none;
+  text-align:center;
+  font-size:12px;
+  color:#64748b;
+  margin-top:10px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="logo">🧬</div>
+  <div class="title">Melanoma AI System</div>
+  <div class="subtitle">Early detection • Smart diagnosis</div>
+</div>
+
+<!-- LOGIN CARD -->
+<div class="card">
+
+<h2 id="title">Login</h2>
+
+<input id="name" placeholder="Name" style="display:none;">
+<input id="email" placeholder="Email">
+<input id="password" type="password" placeholder="Password">
+
+<div class="loading" id="loading">Processing...</div>
+
+<button onclick="submitForm()">Submit</button>
+
+<div class="switch" onclick="toggleMode()">
+  <span id="switchText">Create account</span>
+</div>
+
+</div>
+
+<script>
+/* =========================
+   CONFIGURATION
+========================= */
+const API = window.location.origin; // ensures same-origin safety
+let isLogin = true;
+
+/* =========================
+   SAFE STORAGE WRAPPER
+========================= */
+const Storage = {
+  get(k) {
+    try {
+      return window.localStorage.getItem(k);
+    } catch (e) {
+      console.warn("Storage get blocked:", e);
+      return null;
+    }
+  },
+  set(k, v) {
+    try {
+      window.localStorage.setItem(k, v);
+    } catch (e) {
+      console.warn("Storage set blocked:", e);
+    }
+  }
+};
+
+/* =========================
+   TOGGLE LOGIN / REGISTER
+========================= */
+function toggleMode() {
+  isLogin = !isLogin;
+  document.getElementById("title").innerText = isLogin ? "Login" : "Register";
+  document.getElementById("switchText").innerText = isLogin ? "Create account" : "Back to login";
+  document.getElementById("name").style.display = isLogin ? "none" : "block";
+}
+
+/* =========================
+   VALIDATION
+========================= */
+function validate(email, password, name) {
+  if (!email || !email.includes("@")) return "Invalid email";
+  if (!password || password.length < 6) return "Password too short";
+  if (!isLogin && !name) return "Name required";
+  return null;
+}
+
+/* =========================
+   LOGIN / REGISTER HANDLER
+========================= */
+async function submitForm() {
+  const loading = document.getElementById("loading");
+  loading.style.display = "block";
+
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+  const name = document.getElementById("name").value.trim();
+
+  const error = validate(email, password, name);
+  if (error) {
+    loading.style.display = "none";
+    alert(error);
+    return;
+  }
+
+  const payload = { email, password };
+  if (!isLogin) payload.name = name;
+
+  const endpoint = isLogin ? "/auth/login" : "/auth/register";
+
+  try {
+    const res = await fetch(API + endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || "Request failed");
+
+    if (isLogin) {
+      const userId = data.user_id;
+      const userName = data.name || "User";
+      if (!userId) throw new Error("Backend must return user_id");
+
+      Storage.set("user_id", userId);
+      Storage.set("name", userName);
+
+      console.log("SESSION CREATED:", { user_id: userId, name: userName });
+
+      setTimeout(() => {
+        window.location.href = "/static/index.html";
+      }, 150);
+      return;
+    }
+
+    alert("Account created successfully. Please login.");
+    toggleMode();
+
+  } catch (err) {
+    console.error(err);
+    alert(err.message);
+  } finally {
+    loading.style.display = "none";
+  }
+}
+</script>
+</body>
+</html>

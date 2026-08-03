@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clinical Gallery | Melanoma AI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #fcfdfe; }
+        
+        /* Professional Masonry Effect */
+        .gallery-grid {
+            column-count: 1;
+            column-gap: 1.5rem;
+        }
+        @media (min-width: 768px) { .gallery-grid { column-count: 2; } }
+        @media (min-width: 1024px) { .gallery-grid { column-count: 3; } }
+        @media (min-width: 1280px) { .gallery-grid { column-count: 4; } }
+
+        .case-card {
+            break-inside: avoid;
+            margin-bottom: 1.5rem;
+            position: relative;
+            border-radius: 1.25rem;
+            overflow: hidden;
+            background: white;
+            border: 1px solid #eef2f6;
+            transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+        }
+
+        .case-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.08);
+            border-color: #4A90A4;
+        }
+
+        .image-overlay {
+            background: linear-gradient(180deg, transparent 40%, rgba(15, 23, 42, 0.9) 100%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .case-card:hover .image-overlay { opacity: 1; }
+
+        .filter-chip {
+            transition: all 0.3s ease;
+            border: 1px solid #e2e8f0;
+        }
+
+        .filter-chip.active {
+            background-color: #4A90A4;
+            color: white;
+            border-color: #4A90A4;
+            box-shadow: 0 4px 12px rgba(74, 144, 164, 0.25);
+        }
+
+        /* Glass Modal */
+        .glass-modal {
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(12px);
+        }
+    </style>
+</head>
+<body class="text-slate-900">
+
+    <header class="max-w-7xl mx-auto px-6 pt-20 pb-12 text-center" data-aos="fade-down">
+        <span class="text-[#4A90A4] font-bold text-xs uppercase tracking-widest bg-cyan-50 px-4 py-2 rounded-full">Clinical Database</span>
+        <h1 class="text-4xl md:text-5xl font-extrabold text-slate-900 mt-4 mb-6">Diagnostic Case Gallery</h1>
+        <p class="text-slate-500 max-w-2xl mx-auto text-lg leading-relaxed">
+            A specialized collection of verified melanoma stages and benign lesions used for model validation and clinical comparative analysis.
+        </p>
+    </header>
+
+    <div class="max-w-7xl mx-auto px-6 mb-16" data-aos="fade-up">
+        <div class="flex flex-wrap justify-center items-center gap-3 bg-white p-2 rounded-2xl border border-slate-100 shadow-sm w-fit mx-auto">
+            <button class="filter-chip active px-6 py-2.5 rounded-xl text-sm font-semibold" onclick="filterGallery('all', this)">All Observations</button>
+            <button class="filter-chip px-6 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-50" onclick="filterGallery('early', this)">Early Stage</button>
+            <button class="filter-chip px-6 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-50" onclick="filterGallery('advanced', this)">Advanced</button>
+            <button class="filter-chip px-6 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-50" onclick="filterGallery('benign', this)">Benign</button>
+        </div>
+    </div>
+
+    <main class="max-w-7xl mx-auto px-6 pb-24">
+        <div class="gallery-grid" id="galleryContainer">
+            
+            <div class="case-card group cursor-zoom-in" data-category="early" data-aos="fade-up" onclick="openLightbox(this)">
+                <div class="relative">
+                    <img src="istockphoto-1225077810-612x612.jpg" class="w-full h-auto block" alt="Early Melanoma">
+                    <div class="image-overlay absolute inset-0 flex flex-col justify-end p-6">
+                        <div class="flex items-center gap-2 mb-2">
+                            <span class="w-2 h-2 bg-yellow-400 rounded-full animate-pulse"></span>
+                            <span class="text-white font-bold text-xs uppercase">Class: Early Stage</span>
+                        </div>
+                        <h3 class="text-white font-bold text-lg mb-1">Irregular Pigmentation</h3>
+                        <p class="text-slate-300 text-xs leading-relaxed">Asymmetry detected in the upper-left quadrant with border irregularity.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="case-card group cursor-zoom-in" data-category="advanced" data-aos="fade-up" data-aos-delay="100" onclick="openLightbox(this)">
+                <div class="relative">
+                    <img src="download.jfif" class="w-full h-auto block" alt="Advanced Case">
+                    <div class="image-overlay absolute inset-0 flex flex-col justify-end p-6">
+                        <div class="flex items-center gap-2 mb-2">
+                            <span class="w-2 h-2 bg-red-500 rounded-full animate-pulse"></span>
+                            <span class="text-white font-bold text-xs uppercase">Class: Advanced</span>
+                        </div>
+                        <h3 class="text-white font-bold text-lg mb-1">Severe Lesion Growth</h3>
+                        <p class="text-slate-300 text-xs">Vertical growth phase with high vascularization detected via YOLOv8.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="case-card group cursor-zoom-in" data-category="benign" data-aos="fade-up" data-aos-delay="200" onclick="openLightbox(this)">
+                <div class="relative">
+                    <img src="istockphoto-477410380-612x612 (1).jpg" class="w-full h-auto block" alt="Benign Mole">
+                    <div class="image-overlay absolute inset-0 flex flex-col justify-end p-6">
+                        <div class="flex items-center gap-2 mb-2">
+                            <span class="w-2 h-2 bg-green-400 rounded-full"></span>
+                            <span class="text-white font-bold text-xs uppercase">Class: Benign</span>
+                        </div>
+                        <h3 class="text-white font-bold text-lg mb-1">Common Nevus</h3>
+                        <p class="text-slate-300 text-xs">Symmetrical structure with uniform color distribution.</p>
+                    </div>
+                </div>
+            </div>
+
+            </div>
+    </main>
+
+    <div id="lightbox" class="fixed inset-0 hidden z-[100] glass-modal items-center justify-center p-4">
+        <button class="absolute top-6 right-6 text-white text-4xl hover:rotate-90 transition-transform p-4" onclick="closeLightbox()">×</button>
+        
+        <div class="max-w-5xl w-full grid md:grid-cols-3 bg-white rounded-[2rem] overflow-hidden shadow-2xl">
+            <div class="md:col-span-2 bg-slate-50 flex items-center justify-center p-4">
+                <img id="lightboxImg" src="" class="max-w-full max-h-[70vh] object-contain rounded-lg">
+            </div>
+            <div class="p-8 flex flex-col justify-between">
+                <div>
+                    <h2 id="lightboxTitle" class="text-2xl font-bold text-slate-900 mb-4">Case Details</h2>
+                    <div id="lightboxBadge" class="inline-block px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider mb-6"></div>
+                    <div class="space-y-6">
+                        <div>
+                            <h4 class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">Clinical Observation</h4>
+                            <p id="lightboxDesc" class="text-slate-600 text-sm leading-relaxed"></p>
+                        </div>
+                        <div>
+                            <h4 class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">AI Diagnostic Info</h4>
+                            <p class="text-slate-600 text-sm">Model confidence: 94.2% based on YOLOv8m validation.</p>
+                        </div>
+                    </div>
+                </div>
+                <button class="w-full bg-[#4A90A4] text-white py-4 rounded-2xl font-bold hover:bg-[#3a7282] transition-all">Download Report</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+        AOS.init({ duration: 800, once: true });
+
+        function filterGallery(category, btn) {
+            const cards = document.querySelectorAll('.case-card');
+            const buttons = document.querySelectorAll('.filter-chip');
+
+            buttons.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+
+            cards.forEach(card => {
+                if (category === 'all' || card.dataset.category === category) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+            AOS.refresh();
+        }
+
+        function openLightbox(card) {
+            const img = card.querySelector('img').src;
+            const title = card.querySelector('h3').innerText;
+            const desc = card.querySelector('p').innerText;
+            const badge = card.querySelector('span:last-child').innerText;
+            const category = card.dataset.category;
+
+            document.getElementById('lightboxImg').src = img;
+            document.getElementById('lightboxTitle').innerText = title;
+            document.getElementById('lightboxDesc').innerText = desc;
+            document.getElementById('lightboxBadge').innerText = badge;
+            
+            // Set Badge Color
+            const bEl = document.getElementById('lightboxBadge');
+            if(category === 'early') bEl.className = 'inline-block px-3 py-1 rounded-full text-[10px] font-bold uppercase bg-yellow-100 text-yellow-700';
+            else if(category === 'advanced') bEl.className = 'inline-block px-3 py-1 rounded-full text-[10px] font-bold uppercase bg-red-100 text-red-700';
+            else bEl.className = 'inline-block px-3 py-1 rounded-full text-[10px] font-bold uppercase bg-green-100 text-green-700';
+
+            document.getElementById('lightbox').classList.remove('hidden');
+            document.getElementById('lightbox').classList.add('flex');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeLightbox() {
+            document.getElementById('lightbox').classList.add('hidden');
+            document.getElementById('lightbox').classList.remove('flex');
+            document.body.style.overflow = 'auto';
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>About Us - Melanoma Recognition System</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest"></script>
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<style>
+  :root {
+    --brand: #4A90A4;
+    --brand-light: rgba(74,144,164,0.10);
+    --brand-mid: rgba(74,144,164,0.20);
+    --dark-bar: #1E293B;
+  }
+  body { font-family: 'Inter', sans-serif; background-color: #f8fafc; overflow-x: hidden; }
+
+  .glass-card {
+    background: rgba(255,255,255,0.85);
+    backdrop-filter: blur(14px);
+    border: 1px solid rgba(255,255,255,0.25);
+    box-shadow: 0 20px 25px -5px rgba(0,0,0,0.08), 0 10px 10px -5px rgba(0,0,0,0.03);
+    border-radius: 1rem;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+  .glass-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 28px 35px -5px rgba(74,144,164,0.15);
+  }
+
+  .brand-primary  { color: var(--brand); }
+  .bg-brand-primary { background-color: var(--brand); }
+  .border-brand-primary { border-color: var(--brand); }
+
+  /* Hero radial glow */
+  .hero-gradient {
+    background: radial-gradient(circle at 70% 40%, rgba(74,144,164,0.10) 0%, transparent 55%);
+  }
+
+  /* Parallax circles */
+  #parallax-circles .ring1 {
+    width: 560px; height: 560px;
+    border: 38px solid var(--brand);
+    border-radius: 50%;
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%,-50%);
+  }
+  #parallax-circles .ring2 {
+    width: 380px; height: 380px;
+    border: 18px solid var(--brand);
+    border-radius: 50%;
+    opacity: 0.5;
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%,-50%);
+  }
+
+  /* Sticky nav scroll effect */
+  nav.scrolled { box-shadow: 0 4px 20px rgba(0,0,0,0.06); background: rgba(248,250,252,0.92); backdrop-filter: blur(10px); }
+
+  /* Value list dot */
+  .value-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--brand); flex-shrink: 0; margin-top: 6px; }
+
+  /* Stat counter */
+  @keyframes countUp { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+  .stat-revealed { animation: countUp 0.6s ease forwards; }
+
+  /* Section divider */
+  .brand-divider { width: 48px; height: 4px; background: var(--brand); border-radius: 4px; }
+
+  /* MVV card top accent */
+  .mvv-card { position: relative; overflow: hidden; }
+  .mvv-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--brand);
+    transform: scaleX(0); transform-origin: left;
+    transition: transform 0.4s ease;
+  }
+  .mvv-card:hover::before { transform: scaleX(1); }
+
+  /* Story quote block */
+  .story-quote {
+    border-left: 4px solid var(--brand);
+    background: var(--brand-light);
+    border-radius: 0 12px 12px 0;
+  }
+
+  @keyframes pulse-bg {
+    0%,100% { transform: scale(1); opacity: 0.08; }
+    50% { transform: scale(1.5); opacity: 0.16; }
+  }
+  .animate-pulse-bg { animation: pulse-bg 4s ease-in-out infinite; }
+
+  /* Mobile menu */
+  #mobile-menu { transition: opacity 0.3s ease, transform 0.3s ease; }
+
+  /* Floating card transition */
+  .floating-card { transition: transform 0.2s ease-out; }
+
+  /* Team avatar ring */
+  .avatar-ring { border: 3px solid var(--brand); }
+
+  /* Footer link hover */
+  .footer-link:hover { color: var(--brand); }
+
+  /* Scroll reveal for stats bar */
+  .stats-bar-item { opacity: 0; transform: translateY(16px); transition: opacity 0.5s ease, transform 0.5s ease; }
+  .stats-bar-item.in-view { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+<!-- ========== MOBILE MENU ========== -->
+<div id="mobile-menu" class="fixed inset-0 bg-slate-900/95 z-[100] flex flex-col items-center justify-center gap-8 opacity-0 pointer-events-none lg:hidden">
+  <button id="close-menu" class="absolute top-8 right-8 text-white p-2">
+    <i data-lucide="x" class="w-8 h-8"></i>
+  </button>
+  <a href="index.html" class="text-2xl font-semibold text-white" style="transition:color .2s" onmouseover="this.style.color='#4A90A4'" onmouseout="this.style.color='white'">Home</a>
+  <a href="about.html" class="text-2xl font-semibold" style="color:#4A90A4">About Us</a>
+  <a href="services.html" class="text-2xl font-semibold text-white" style="transition:color .2s" onmouseover="this.style.color='#4A90A4'" onmouseout="this.style.color='white'">Services</a>
+  <a href="gallery.html" class="text-2xl font-semibold text-white" style="transition:color .2s" onmouseover="this.style.color='#4A90A4'" onmouseout="this.style.color='white'">Gallery</a>
+  <a href="News.html" class="text-2xl font-semibold text-white" style="transition:color .2s" onmouseover="this.style.color='#4A90A4'" onmouseout="this.style.color='white'">News</a>
+  <button class="bg-brand-primary text-white px-8 py-3 rounded-xl text-lg font-semibold mt-4" style="background:#4A90A4">Contact Us</button>
+</div>
+
+<!-- ========== NAVBAR ========== -->
+<nav id="main-nav" class="sticky top-0 z-50 transition-all duration-300">
+  <div class="flex items-center justify-between px-4 sm:px-8 py-4 sm:py-5 max-w-7xl mx-auto w-full">
+
+    <!-- Logo -->
+    <div class="flex items-center gap-2 sm:gap-3" data-aos="fade-right">
+      <div class="p-1.5 sm:p-2 rounded-lg" style="background:var(--brand-light)">
+        <i data-lucide="microscope" class="w-6 h-6 sm:w-7 sm:h-7" style="color:#4A90A4"></i>
+      </div>
+      <div class="flex flex-col">
+        <span class="text-lg sm:text-xl font-bold tracking-tight text-slate-800">
+          Melanoma Recognition <span style="color:#4A90A4">System</span>
+        </span>
+        <span class="text-[8px] sm:text-[10px] uppercase tracking-widest text-slate-400 font-semibold -mt-0.5">
+          Diagnostic Insights
+        </span>
+      </div>
+    </div>
+
+    <!-- Desktop Links -->
+    <div class="hidden lg:flex items-center gap-8" data-aos="fade-down">
+      <a href="index.html" class="text-sm font-medium text-slate-600 transition-colors" style="transition:color .2s" onmouseover="this.style.color='#4A90A4'" onmouseout="this.style.color='#475569'">Home</a>
+      <a href="about.html" class="text-sm font-semibold" style="color:#4A90A4">About Us</a>
+      <a href="services.html" class="text-sm font-medium text-slate-600 transition-colors" style="transition:color .2s" onmouseover="this.style.color='#4A90A4'" onmouseout="this.style.color='#475569'">Services</a>
+      <a href="gallery.html" class="text-sm font-medium text-slate-600 transition-colors" style="transition:color .2s" onmouseover="this.style.color='#4A90A4'" onmouseout="this.style.color='#475569'">Gallery</a>
+      <a href="News.html" class="text-sm font-medium text-slate-600 transition-colors" style="transition:color .2s" onmouseover="this.style.color='#4A90A4'" onmouseout="this.style.color='#475569'">News</a>
+    </div>
+
+    <!-- Actions -->
+    <div class="flex items-center gap-2 sm:gap-4" data-aos="fade-left">
+      <button class="p-2 text-slate-400 hidden sm:block" style="transition:color .2s" onmouseover="this.style.color='#4A90A4'" onmouseout="this.style.color='#94a3b8'">
+        <i data-lucide="search" class="w-5 h-5"></i>
+      </button>
+      <button class="text-white px-4 sm:px-6 py-2 sm:py-2.5 rounded-lg text-xs sm:text-sm font-semibold active:scale-95 hidden sm:block"
+        style="background:#4A90A4; box-shadow:0 8px 20px rgba(74,144,164,0.25); transition:opacity .2s"
+        onmouseover="this.style.opacity='0.88'" onmouseout="this.style.opacity='1'">
+        Contact Us
+      </button>
+      <button id="open-menu" class="lg:hidden p-2 text-slate-600" style="transition:color .2s" onmouseover="this.style.color='#4A90A4'" onmouseout="this.style.color='#475569'">
+        <i data-lucide="menu" class="w-6 h-6"></i>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- ========== HERO ========== -->
+<section class="relative overflow-hidden pt-10 sm:pt-16 pb-16 sm:pb-24 hero-gradient">
+  <!-- Background rings -->
+  <div class="absolute top-0 right-0 -z-10 w-1/2 h-full opacity-[0.07] pointer-events-none" id="parallax-circles">
+    <div class="ring1"></div>
+    <div class="ring2"></div>
+  </div>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-8">
+    <!-- Breadcrumb -->
+    <div class="flex items-center gap-2 mb-8" data-aos="fade-up" data-aos-delay="50">
+      <a href="index.html" class="text-xs text-slate-400 hover:text-slate-600 transition-colors">Home</a>
+      <i data-lucide="chevron-right" class="w-3 h-3 text-slate-300"></i>
+      <span class="text-xs font-semibold" style="color:#4A90A4">About Us</span>
+    </div>
+
+    <div class="grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
+      <!-- Left Copy -->
+      <div>
+        <span class="inline-block px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold mb-5"
+          style="background:var(--brand-light); color:#4A90A4" data-aos="fade-up" data-aos-delay="100">
+          Who We Are
+        </span>
+        <h1 class="text-4xl sm:text-5xl lg:text-6xl font-bold text-slate-800 leading-[1.1] mb-6"
+          data-aos="fade-up" data-aos-delay="200">
+          Powering the<br>Future of
+          <span style="color:#4A90A4"> Healthcare</span>
+        </h1>
+        <p class="text-base sm:text-lg text-slate-500 leading-relaxed mb-8 max-w-lg"
+          data-aos="fade-up" data-aos-delay="300">
+          We are a technology-driven healthcare organization focused on delivering AI-powered diagnostic solutions that improve early detection, decision-making, and accessibility — from major cities to the most remote communities.
+        </p>
+        <div class="flex flex-wrap gap-4" data-aos="fade-up" data-aos-delay="400">
+          <button class="text-white px-7 py-3 rounded-xl font-semibold active:scale-95"
+            style="background:#4A90A4; box-shadow:0 10px 24px rgba(74,144,164,0.28); transition:opacity .2s"
+            onmouseover="this.style.opacity='0.88'" onmouseout="this.style.opacity='1'">
+            Our Services
+          </button>
+          <button class="bg-white text-slate-700 px-7 py-3 rounded-xl font-semibold border border-slate-200 active:scale-95"
+            style="transition:border-color .2s,color .2s"
+            onmouseover="this.style.borderColor='#4A90A4';this.style.color='#4A90A4'" onmouseout="this.style.borderColor='#e2e8f0';this.style.color='#334155'">
+            View Gallery
+          </button>
+        </div>
+      </div>
+
+      <!-- Right Visual -->
+      <div class="relative" data-aos="zoom-in" data-aos-duration="900" data-aos-delay="200">
+        <div class="relative rounded-3xl overflow-hidden shadow-2xl">
+          <img src="https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&q=80&w=900"
+            alt="AI Health Team" class="w-full h-auto object-cover" style="mix-blend-mode:multiply">
+          <div class="absolute inset-0 pointer-events-none"
+            style="background:linear-gradient(135deg,rgba(74,144,164,0.08) 0%,transparent 60%)"></div>
+        </div>
+
+        <!-- Floating accuracy card -->
+        <div class="glass-card floating-card absolute -top-6 -left-8 p-4 sm:p-5 flex items-center gap-4 z-20 hidden sm:flex"
+          data-parallax-factor="0.05" data-aos="fade-right" data-aos-delay="600">
+          <div class="p-2.5 rounded-xl" style="background:var(--brand-light)">
+            <i data-lucide="bar-chart-2" class="w-5 h-5" style="color:#4A90A4"></i>
+          </div>
+          <div>
+            <p class="text-[10px] text-slate-400 font-medium uppercase tracking-wider">Diagnostic Accuracy</p>
+            <p class="text-lg font-bold text-slate-800">86%</p>
+          </div>
+        </div>
+
+        <!-- Floating communities card -->
+        <div class="glass-card floating-card absolute -bottom-6 -left-10 p-4 sm:p-5 z-20 hidden sm:block w-64"
+          data-parallax-factor="-0.03" data-aos="fade-up" data-aos-delay="750">
+          <div class="flex items-center gap-3 mb-3">
+            <div class="p-2 rounded-xl" style="background:var(--brand-light)">
+              <i data-lucide="map-pin" class="w-4 h-4" style="color:#4A90A4"></i>
+            </div>
+            <p class="text-sm font-bold text-slate-800">Communities Served</p>
+          </div>
+          <p class="text-2xl font-bold text-slate-800 mb-0.5">120+</p>
+          <p class="text-xs text-slate-400">Rural outreach programs active</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== STATS BAR ========== -->
+<div id="stats-bar" class="text-white px-4 sm:px-8 py-7 sm:py-8" style="background:#1E293B; border-radius:2rem 2rem 0 0; margin-top:-1rem">
+  <div class="max-w-7xl mx-auto grid grid-cols-2 lg:grid-cols-4 gap-8">
+    <div class="stats-bar-item flex items-center gap-4 group cursor-default" style="transition-delay:0.0s">
+      <div class="p-2.5 rounded-xl border border-white/10 group-hover:border-[#4A90A4] transition-colors">
+        <i data-lucide="users" class="w-5 h-5 text-slate-400 group-hover:text-[#4A90A4]" style="transition:color .2s"></i>
+      </div>
+      <div>
+        <p class="text-xl sm:text-2xl font-bold" id="stat1">0</p>
+        <p class="text-[10px] text-slate-400 uppercase tracking-wider">Patients Screened</p>
+      </div>
+    </div>
+    <div class="stats-bar-item flex items-center gap-4 group cursor-default" style="transition-delay:0.1s">
+      <div class="p-2.5 rounded-xl border border-white/10 group-hover:border-[#4A90A4] transition-colors">
+        <i data-lucide="activity" class="w-5 h-5 text-slate-400 group-hover:text-[#4A90A4]" style="transition:color .2s"></i>
+      </div>
+      <div>
+        <p class="text-xl sm:text-2xl font-bold" id="stat2">0</p>
+        <p class="text-[10px] text-slate-400 uppercase tracking-wider">AI Accuracy</p>
+      </div>
+    </div>
+    <div class="stats-bar-item flex items-center gap-4 group cursor-default" style="transition-delay:0.2s">
+      <div class="p-2.5 rounded-xl border border-white/10 group-hover:border-[#4A90A4] transition-colors">
+        <i data-lucide="globe" class="w-5 h-5 text-slate-400 group-hover:text-[#4A90A4]" style="transition:color .2s"></i>
+      </div>
+      <div>
+        <p class="text-xl sm:text-2xl font-bold" id="stat3">0</p>
+        <p class="text-[10px] text-slate-400 uppercase tracking-wider">Regions Covered</p>
+      </div>
+    </div>
+    <div class="stats-bar-item flex items-center gap-4 group cursor-default" style="transition-delay:0.3s">
+      <div class="p-2.5 rounded-xl border border-white/10 group-hover:border-[#4A90A4] transition-colors">
+        <i data-lucide="award" class="w-5 h-5 text-slate-400 group-hover:text-[#4A90A4]" style="transition:color .2s"></i>
+      </div>
+      <div>
+        <p class="text-xl sm:text-2xl font-bold" id="stat4">0</p>
+        <p class="text-[10px] text-slate-400 uppercase tracking-wider">Years of Research</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== MVV SECTION ========== -->
+<section class="py-20 sm:py-28 bg-white">
+  <div class="max-w-7xl mx-auto px-4 sm:px-8">
+    <div class="text-center mb-14" data-aos="fade-up">
+      <span class="inline-block px-4 py-1.5 rounded-full text-xs font-semibold mb-4"
+        style="background:var(--brand-light); color:#4A90A4">What Drives Us</span>
+      <h2 class="text-3xl sm:text-4xl font-bold text-slate-800 mb-3">Mission, Vision &amp; Values</h2>
+      <p class="text-slate-500 max-w-xl mx-auto text-sm sm:text-base">The principles that guide every diagnosis, every deployment, and every partnership we build.</p>
+    </div>
+
+    <div class="grid md:grid-cols-3 gap-7">
+
+      <!-- Mission -->
+      <div class="glass-card mvv-card p-7 sm:p-8" data-aos="fade-up" data-aos-delay="100">
+        <div class="w-12 h-12 rounded-2xl flex items-center justify-center mb-5" style="background:var(--brand-light)">
+          <i data-lucide="target" class="w-6 h-6" style="color:#4A90A4"></i>
+        </div>
+        <div class="brand-divider mb-4"></div>
+        <h3 class="text-xl font-bold text-slate-800 mb-3">Our Mission</h3>
+        <p class="text-slate-500 leading-relaxed text-sm">
+          To enhance healthcare accessibility through intelligent, data-driven diagnostic systems — bringing clinical-grade AI to every patient, everywhere.
+        </p>
+      </div>
+
+      <!-- Vision -->
+      <div class="glass-card mvv-card p-7 sm:p-8" data-aos="fade-up" data-aos-delay="200">
+        <div class="w-12 h-12 rounded-2xl flex items-center justify-center mb-5" style="background:var(--brand-light)">
+          <i data-lucide="eye" class="w-6 h-6" style="color:#4A90A4"></i>
+        </div>
+        <div class="brand-divider mb-4"></div>
+        <h3 class="text-xl font-bold text-slate-800 mb-3">Our Vision</h3>
+        <p class="text-slate-500 leading-relaxed text-sm">
+          To become the leading AI healthcare solution provider across Africa and beyond — transforming diagnostics from reactive to predictive.
+        </p>
+      </div>
+
+      <!-- Values -->
+      <div class="glass-card mvv-card p-7 sm:p-8" data-aos="fade-up" data-aos-delay="300">
+        <div class="w-12 h-12 rounded-2xl flex items-center justify-center mb-5" style="background:var(--brand-light)">
+          <i data-lucide="heart-handshake" class="w-6 h-6" style="color:#4A90A4"></i>
+        </div>
+        <div class="brand-divider mb-4"></div>
+        <h3 class="text-xl font-bold text-slate-800 mb-3">Our Values</h3>
+        <ul class="space-y-3">
+          <li class="flex items-start gap-3 text-sm text-slate-500">
+            <span class="value-dot mt-1.5"></span>Innovation and research excellence
+          </li>
+          <li class="flex items-start gap-3 text-sm text-slate-500">
+            <span class="value-dot mt-1.5"></span>Patient-centered care
+          </li>
+          <li class="flex items-start gap-3 text-sm text-slate-500">
+            <span class="value-dot mt-1.5"></span>Integrity and transparency
+          </li>
+          <li class="flex items-start gap-3 text-sm text-slate-500">
+            <span class="value-dot mt-1.5"></span>Continuous improvement
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== OUR STORY ========== -->
+<section class="py-20 sm:py-28" style="background:#f8fafc">
+  <div class="max-w-7xl mx-auto px-4 sm:px-8">
+    <div class="grid lg:grid-cols-2 gap-14 lg:gap-20 items-center">
+
+      <!-- Image -->
+      <div class="relative order-2 lg:order-1" data-aos="fade-right" data-aos-duration="900">
+        <div class="rounded-3xl overflow-hidden shadow-xl relative">
+          <img src="about.png"
+            alt="Our Story" class="w-full h-auto object-cover" style="mix-blend-mode:multiply">
+          <div class="absolute inset-0 pointer-events-none" style="background:linear-gradient(135deg,rgba(74,144,164,0.06),transparent 60%)"></div>
+        </div>
+        <!-- Decorative tag -->
+        <div class="glass-card absolute -bottom-5 -right-4 sm:-right-8 p-4 flex items-center gap-3 hidden sm:flex" data-aos="fade-left" data-aos-delay="400">
+          <div class="p-2 rounded-lg" style="background:var(--brand-light)">
+            <i data-lucide="shield-check" class="w-5 h-5" style="color:#4A90A4"></i>
+          </div>
+          <div>
+            <p class="text-xs text-slate-400 font-medium uppercase tracking-wider">Founded</p>
+            <p class="text-base font-bold text-slate-800">2019</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Copy -->
+      <div class="order-1 lg:order-2" data-aos="fade-left" data-aos-duration="900">
+        <span class="inline-block px-4 py-1.5 rounded-full text-xs font-semibold mb-5"
+          style="background:var(--brand-light); color:#4A90A4">Our Story</span>
+        <h2 class="text-3xl sm:text-4xl font-bold text-slate-800 mb-6 leading-snug">
+          From Data Science Labs<br>to Remote Clinics
+        </h2>
+        <p class="text-slate-500 leading-relaxed mb-6 text-sm sm:text-base">
+          Founded by a collective of data science innovators and frontline healthcare professionals, our platform was built to bridge the gap between advanced medical diagnostics and underserved communities across Africa.
+        </p>
+        <p class="text-slate-500 leading-relaxed mb-8 text-sm sm:text-base">
+          What began as a research prototype in 2019 has grown into a full-scale diagnostic AI — deployed in clinics, hospitals, and mobile health units, serving over 50,000 patients and counting.
+        </p>
+
+        <!-- Pull quote -->
+        <div class="story-quote px-5 py-4 mb-8" data-aos="fade-up" data-aos-delay="200">
+          <p class="text-sm sm:text-base font-semibold text-slate-700 italic leading-relaxed">
+            "Diagnostics should not be a privilege. Our mission is to make world-class AI available to every community — regardless of geography."
+          </p>
+          <p class="text-xs text-slate-400 mt-2 font-medium">— Founding Team, AI Health System</p>
+        </div>
+
+        <a href="services.html" class="inline-flex items-center gap-2 text-sm font-semibold" style="color:#4A90A4; transition:gap .2s"
+          onmouseover="this.style.gap='12px'" onmouseout="this.style.gap='8px'">
+          Explore Our Services
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== TEAM ========== -->
+<section class="py-20 sm:py-28 bg-white">
+  <div class="max-w-7xl mx-auto px-4 sm:px-8">
+    <div class="text-center mb-14" data-aos="fade-up">
+      <span class="inline-block px-4 py-1.5 rounded-full text-xs font-semibold mb-4"
+        style="background:var(--brand-light); color:#4A90A4">The People</span>
+      <h2 class="text-3xl sm:text-4xl font-bold text-slate-800 mb-3">Meet Our Leadership</h2>
+      <p class="text-slate-500 max-w-lg mx-auto text-sm sm:text-base">A diverse team of AI researchers, clinicians, and engineers united by a single purpose.</p>
+    </div>
+
+    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-7">
+      <!-- Team cards -->
+      <div class="glass-card p-6 text-center" data-aos="fade-up" data-aos-delay="100">
+        <div class="w-16 h-16 rounded-full avatar-ring mx-auto mb-4 overflow-hidden">
+          <img src="https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&q=80&w=200" alt="Dr. Amara" class="w-full h-full object-cover">
+        </div>
+        <p class="font-bold text-slate-800 text-sm">Dr. Amara Diallo</p>
+        <p class="text-xs text-slate-400 mt-1">Chief Medical Officer</p>
+        <div class="flex justify-center gap-3 mt-3">
+          <button class="text-slate-300 hover:text-[#4A90A4] transition-colors"><i data-lucide="linkedin" class="w-4 h-4"></i></button>
+          <button class="text-slate-300 hover:text-[#4A90A4] transition-colors"><i data-lucide="mail" class="w-4 h-4"></i></button>
+        </div>
+      </div>
+      <div class="glass-card p-6 text-center" data-aos="fade-up" data-aos-delay="200">
+        <div class="w-16 h-16 rounded-full avatar-ring mx-auto mb-4 overflow-hidden">
+          <img src="https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?auto=format&fit=crop&q=80&w=200" alt="Dr. Kwame" class="w-full h-full object-cover">
+        </div>
+        <p class="font-bold text-slate-800 text-sm">Dr. Kwame Asante</p>
+        <p class="text-xs text-slate-400 mt-1">Head of AI Research</p>
+        <div class="flex justify-center gap-3 mt-3">
+          <button class="text-slate-300 hover:text-[#4A90A4] transition-colors"><i data-lucide="linkedin" class="w-4 h-4"></i></button>
+          <button class="text-slate-300 hover:text-[#4A90A4] transition-colors"><i data-lucide="mail" class="w-4 h-4"></i></button>
+        </div>
+      </div>
+      <div class="glass-card p-6 text-center" data-aos="fade-up" data-aos-delay="300">
+        <div class="w-16 h-16 rounded-full avatar-ring mx-auto mb-4 overflow-hidden">
+          <img src="https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&q=80&w=200" alt="Fatima" class="w-full h-full object-cover">
+        </div>
+        <p class="font-bold text-slate-800 text-sm">Fatima Nkrumah</p>
+        <p class="text-xs text-slate-400 mt-1">Lead Data Scientist</p>
+        <div class="flex justify-center gap-3 mt-3">
+          <button class="text-slate-300 hover:text-[#4A90A4] transition-colors"><i data-lucide="linkedin" class="w-4 h-4"></i></button>
+          <button class="text-slate-300 hover:text-[#4A90A4] transition-colors"><i data-lucide="mail" class="w-4 h-4"></i></button>
+        </div>
+      </div>
+      <div class="glass-card p-6 text-center" data-aos="fade-up" data-aos-delay="400">
+        <div class="w-16 h-16 rounded-full avatar-ring mx-auto mb-4 overflow-hidden">
+          <img src="https://images.unsplash.com/photo-1582750433449-648ed127bb54?auto=format&fit=crop&q=80&w=200" alt="James" class="w-full h-full object-cover">
+        </div>
+        <p class="font-bold text-slate-800 text-sm">James Osei-Bonsu</p>
+        <p class="text-xs text-slate-400 mt-1">Engineering Director</p>
+        <div class="flex justify-center gap-3 mt-3">
+          <button class="text-slate-300 hover:text-[#4A90A4] transition-colors"><i data-lucide="linkedin" class="w-4 h-4"></i></button>
+          <button class="text-slate-300 hover:text-[#4A90A4] transition-colors"><i data-lucide="mail" class="w-4 h-4"></i></button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== CTA BAND ========== -->
+<div class="text-white px-4 sm:px-8 py-12 sm:py-14 rounded-t-[2rem] sm:rounded-t-[3rem]" style="background:#1E293B" data-aos="fade-up">
+  <div class="max-w-7xl mx-auto flex flex-col lg:flex-row items-center justify-between gap-8">
+    <div>
+      <p class="text-xs text-slate-400 uppercase tracking-widest mb-2">Ready to get started?</p>
+      <h3 class="text-2xl sm:text-3xl font-bold">Bring AI diagnostics to your community.</h3>
+    </div>
+    <div class="flex flex-col sm:flex-row gap-4 shrink-0">
+      <button class="text-white px-8 py-3.5 rounded-xl font-semibold active:scale-95"
+        style="background:#4A90A4; box-shadow:0 10px 24px rgba(74,144,164,0.3); transition:opacity .2s"
+        onmouseover="this.style.opacity='0.88'" onmouseout="this.style.opacity='1'">
+        Request a Demo
+      </button>
+      <button class="bg-white/10 border border-white/10 text-white px-8 py-3.5 rounded-xl font-semibold active:scale-95"
+        style="transition:background .2s" onmouseover="this.style.background='rgba(255,255,255,0.18)'" onmouseout="this.style.background='rgba(255,255,255,0.10)'">
+        Learn More
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== FOOTER ========== -->
+<footer style="background:#f8fafc; border-top:1px solid #e2e8f0;" class="py-8 px-4 sm:px-8">
+  <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+    <div class="flex items-center gap-2">
+      <div class="p-1.5 rounded-lg" style="background:var(--brand-light)">
+        <i data-lucide="microscope" class="w-4 h-4" style="color:#4A90A4"></i>
+      </div>
+      <span class="text-sm font-bold text-slate-700">AI Health <span style="color:#4A90A4">System</span></span>
+    </div>
+    <div class="flex flex-wrap justify-center gap-x-8 gap-y-2">
+      <a href="index.html" class="text-xs text-slate-400 footer-link transition-colors">Home</a>
+      <a href="about.html" class="text-xs font-semibold" style="color:#4A90A4">About</a>
+      <a href="services.html" class="text-xs text-slate-400 footer-link transition-colors">Services</a>
+      <a href="gallery.html" class="text-xs text-slate-400 footer-link transition-colors">Gallery</a>
+      <a href="News.html" class="text-xs text-slate-400 footer-link transition-colors">News</a>
+    </div>
+    <p class="text-xs text-slate-400">&copy; 2026 AI Health System. All Rights Reserved.</p>
+  </div>
+</footer>
+
+<script>
+  lucide.createIcons();
+  AOS.init({ duration: 800, once: true, offset: 50 });
+
+  // Sticky nav shadow
+  const nav = document.getElementById('main-nav');
+  window.addEventListener('scroll', () => {
+    nav.classList.toggle('scrolled', window.scrollY > 20);
+  });
+
+  // Mobile menu
+  document.getElementById('open-menu').addEventListener('click', () => {
+    const m = document.getElementById('mobile-menu');
+    m.classList.remove('opacity-0','pointer-events-none');
+    m.classList.add('opacity-100','pointer-events-auto');
+  });
+  document.getElementById('close-menu').addEventListener('click', () => {
+    const m = document.getElementById('mobile-menu');
+    m.classList.add('opacity-0','pointer-events-none');
+    m.classList.remove('opacity-100','pointer-events-auto');
+  });
+
+  // Stat counters with IntersectionObserver
+  const statTargets = [
+    { id: 'stat1', target: 50000, suffix: '+', duration: 1800 },
+    { id: 'stat2', target: 86,    suffix: '%', duration: 1400 },
+    { id: 'stat3', target: 14,    suffix: '+', duration: 1200 },
+    { id: 'stat4', target: 5,     suffix: '+', duration: 1000 },
+  ];
+
+  function animateCount(el, target, suffix, duration) {
+    let start = 0;
+    const step = target / (duration / 16);
+    const timer = setInterval(() => {
+      start = Math.min(start + step, target);
+      el.textContent = (start >= 1000 ? Math.round(start).toLocaleString() : Math.round(start)) + suffix;
+      if (start >= target) clearInterval(timer);
+    }, 16);
+  }
+
+  const statsBar = document.getElementById('stats-bar');
+  const statsItems = statsBar.querySelectorAll('.stats-bar-item');
+  let counted = false;
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting && !counted) {
+        counted = true;
+        statsItems.forEach((item, i) => {
+          setTimeout(() => item.classList.add('in-view'), i * 120);
+        });
+        statTargets.forEach(s => {
+          const el = document.getElementById(s.id);
+          setTimeout(() => animateCount(el, s.target, s.suffix, s.duration), s.duration * 0.1);
+        });
+      }
+    });
+  }, { threshold: 0.3 });
+
+  observer.observe(statsBar);
+
+  // Parallax
+  if (window.innerWidth > 1024) {
+    document.addEventListener('mousemove', (e) => {
+      const cards = document.querySelectorAll('.floating-card');
+      const bg = document.getElementById('parallax-circles');
+      const x = (window.innerWidth / 2 - e.pageX) / 50;
+      const y = (window.innerHeight / 2 - e.pageY) / 50;
+      cards.forEach(card => {
+        const f = parseFloat(card.getAttribute('data-parallax-factor') || 0.05);
+        card.style.transform = `translate(${x * f * 10}px, ${y * f * 10}px)`;
+      });
+      if (bg) bg.style.transform = `translate(${x * 0.6}px, ${y * 0.6}px)`;
+    });
+  }
+
+  window.addEventListener('scroll', () => {
+    const bg = document.getElementById('parallax-circles');
+    if (bg) bg.style.transform = `translateY(${window.pageYOffset * 0.15}px)`;
+  });
+</script>
+</body>
+</html>

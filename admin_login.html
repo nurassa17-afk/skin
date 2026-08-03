@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Portal | Access & Registration</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { background: radial-gradient(circle at top left, #1e293b, #0f172a); height: 100vh; display: flex; align-items: center; justify-content: center; font-family: 'Inter', sans-serif; }
+        .login-card { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.1); width: 100%; max-width: 400px; }
+    </style>
+</head>
+<body class="p-4">
+
+    <div class="login-card p-8 rounded-2xl shadow-2xl">
+        <div class="text-center mb-8">
+            <div class="w-14 h-14 bg-[#4A90A4] rounded-xl mx-auto flex items-center justify-center text-white text-xl font-black mb-3">A</div>
+            <h1 id="formTitle" class="text-2xl font-bold text-white">Admin Login</h1>
+            <p id="formSub" class="text-slate-400 text-sm">Enter system credentials</p>
+        </div>
+
+        <form id="adminForm" class="space-y-5">
+            <div id="emailGroup" class="hidden">
+                <label class="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">Email Address</label>
+                <input type="email" id="email" class="w-full bg-slate-900/50 border border-slate-700 rounded-xl px-4 py-3 text-white focus:border-[#4A90A4] outline-none transition">
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">Username</label>
+                <input type="text" id="username" required class="w-full bg-slate-900/50 border border-slate-700 rounded-xl px-4 py-3 text-white focus:border-[#4A90A4] outline-none transition">
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">Password</label>
+                <input type="password" id="password" required class="w-full bg-slate-900/50 border border-slate-700 rounded-xl px-4 py-3 text-white focus:border-[#4A90A4] outline-none transition">
+            </div>
+
+            <button type="submit" id="submitBtn" class="w-full bg-[#4A90A4] hover:bg-[#3d7a8a] text-white font-bold py-3 rounded-xl transition shadow-lg shadow-[#4A90A4]/20">
+                Sign In
+            </button>
+        </form>
+
+        <div class="mt-6 text-center">
+            <button onclick="toggleMode()" id="toggleBtn" class="text-slate-400 text-xs hover:text-white transition underline">
+                Need to register a new admin?
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const API = "http://127.0.0.1:8000";
+        let isLogin = true;
+
+        function toggleMode() {
+            isLogin = !isLogin;
+            document.getElementById("formTitle").innerText = isLogin ? "Admin Login" : "Admin Register";
+            document.getElementById("formSub").innerText = isLogin ? "Enter system credentials" : "Create a new master account";
+            document.getElementById("submitBtn").innerText = isLogin ? "Sign In" : "Register Admin";
+            document.getElementById("toggleBtn").innerText = isLogin ? "Need to register a new admin?" : "Already have an account? Sign In";
+            document.getElementById("emailGroup").classList.toggle("hidden", isLogin);
+            document.getElementById("email").required = !isLogin;
+        }
+
+        document.getElementById("adminForm").onsubmit = async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById("submitBtn");
+            const payload = {
+                username: document.getElementById("username").value,
+                password: document.getElementById("password").value
+            };
+            if (!isLogin) payload.email = document.getElementById("email").value;
+
+            btn.disabled = true;
+            btn.innerText = "Processing...";
+
+            const endpoint = isLogin ? "/auth/admin/login" : "/auth/admin/register";
+
+            try {
+                const res = await fetch(`${API}${endpoint}`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload)
+                });
+
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.detail || "Action failed");
+
+                if (isLogin) {
+                    localStorage.setItem("admin_id", data.admin_id);
+                    localStorage.setItem("username", data.username);
+                    window.location.href = "/static/admin.html";
+                } else {
+                    alert("Admin registered! You can now log in.");
+                    toggleMode();
+                }
+            } catch (err) {
+                alert(err.message);
+            } finally {
+                btn.disabled = false;
+                btn.innerText = isLogin ? "Sign In" : "Register Admin";
+            }
+        };
+    </script>
+</body>
+</html>
